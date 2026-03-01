@@ -1,0 +1,1873 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EconMaster</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green: #58cc02;
+  --green-dark: #46a302;
+  --green-light: #d7ffb8;
+  --blue: #1cb0f6;
+  --blue-dark: #0a93d8;
+  --blue-light: #ddf4ff;
+  --red: #ff4b4b;
+  --red-light: #ffdfe0;
+  --yellow: #ffc800;
+  --yellow-light: #fff5cc;
+  --purple: #ce82ff;
+  --purple-light: #f3e3ff;
+  --orange: #ff9600;
+  --orange-light: #fff0d0;
+  --bg: #f7f7f7;
+  --text: #3c3c3c;
+  --text-light: #777;
+  --border: #e5e5e5;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+.screen { display: none; min-height: 100vh; }
+.screen.active { display: flex; flex-direction: column; }
+
+/* ===== HOME ===== */
+#home { background: linear-gradient(180deg, #fff 0%, #f0fff4 100%); }
+
+.home-header {
+  background: white;
+  border-bottom: 2px solid var(--border);
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo { font-size: 24px; font-weight: 900; color: var(--blue); letter-spacing: -0.5px; }
+.logo span { color: var(--green); }
+
+.streak-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--yellow-light);
+  border: 2px solid var(--yellow);
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-weight: 800;
+  color: var(--orange);
+  font-size: 16px;
+}
+
+.home-hero { text-align: center; padding: 40px 24px 20px; }
+.home-hero h1 { font-size: 30px; font-weight: 900; margin-bottom: 8px; }
+.home-hero p { color: var(--text-light); font-size: 16px; font-weight: 600; }
+
+.home-stats {
+  display: flex;
+  gap: 12px;
+  padding: 0 24px 24px;
+  justify-content: center;
+}
+.stat-card {
+  flex: 1;
+  max-width: 120px;
+  background: white;
+  border-radius: 16px;
+  padding: 16px 12px;
+  text-align: center;
+  border: 2px solid var(--border);
+  box-shadow: 0 2px 0 var(--border);
+}
+.stat-card .stat-num { font-size: 28px; font-weight: 900; }
+.stat-card .stat-label { font-size: 11px; font-weight: 700; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+
+.lessons-section { padding: 0 24px 100px; max-width: 600px; margin: 0 auto; width: 100%; }
+.section-title { font-size: 12px; font-weight: 800; margin-bottom: 16px; color: var(--text-light); text-transform: uppercase; letter-spacing: 1px; }
+
+.lesson-path { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+
+.lesson-node {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: white;
+  border-radius: 16px;
+  border: 2px solid var(--border);
+  box-shadow: 0 3px 0 var(--border);
+  padding: 16px 20px;
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.lesson-node:hover { transform: translateY(-2px); box-shadow: 0 5px 0 var(--border); }
+.lesson-node:active { transform: translateY(1px); box-shadow: 0 2px 0 var(--border); }
+.lesson-node.locked { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
+
+.lesson-icon-wrap {
+  width: 52px; height: 52px;
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; flex-shrink: 0;
+}
+
+.lesson-info { flex: 1; }
+.lesson-info h3 { font-size: 17px; font-weight: 800; margin-bottom: 2px; }
+.lesson-info p { font-size: 13px; color: var(--text-light); font-weight: 600; }
+
+.lesson-progress-mini { margin-top: 6px; height: 6px; background: var(--border); border-radius: 10px; overflow: hidden; }
+.lesson-progress-fill { height: 100%; background: var(--green); border-radius: 10px; transition: width 0.3s; }
+
+.lesson-badge { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 20px; }
+.badge-done { background: var(--green-light); color: var(--green-dark); }
+.badge-new { background: var(--blue-light); color: var(--blue-dark); }
+.badge-locked { background: var(--border); color: var(--text-light); }
+
+/* ===== LESSON SCREEN ===== */
+#lesson {
+  background: white;
+  max-width: 600px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.lesson-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 24px;
+  border-bottom: 2px solid var(--border);
+  background: white;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.close-btn {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: var(--border);
+  cursor: pointer;
+  font-size: 18px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+.close-btn:hover { background: #ddd; }
+
+.lesson-progress-bar { flex: 1; height: 14px; background: var(--border); border-radius: 10px; overflow: hidden; }
+.lesson-progress-fill-main {
+  height: 100%;
+  background: var(--green);
+  border-radius: 10px;
+  transition: width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ===== EXERCISE AREA ===== */
+.exercise-area { flex: 1; padding: 28px 24px 140px; overflow-y: auto; }
+
+.exercise-type-label {
+  font-size: 13px; font-weight: 700; color: var(--text-light);
+  text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px;
+}
+.exercise-question { font-size: 24px; font-weight: 800; margin-bottom: 6px; line-height: 1.3; }
+.exercise-sub { font-size: 15px; color: var(--text-light); font-weight: 600; margin-bottom: 24px; }
+
+.word-highlight {
+  color: var(--blue);
+  background: var(--blue-light);
+  padding: 2px 8px;
+  border-radius: 6px;
+  display: inline-block;
+}
+
+/* Options */
+.options-grid { display: grid; gap: 12px; }
+
+.opt-btn {
+  width: 100%;
+  padding: 14px 18px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  border: 2px solid var(--border);
+  border-bottom: 4px solid var(--border);
+  border-radius: 14px;
+  background: white;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.1s;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text);
+  line-height: 1.4;
+}
+.opt-btn:hover:not(:disabled) { border-color: var(--blue); background: var(--blue-light); }
+.opt-btn.selected { border-color: var(--blue); background: var(--blue-light); color: var(--blue-dark); }
+.opt-btn.correct { border-color: var(--green); border-bottom-color: var(--green-dark); background: var(--green-light); color: var(--green-dark); }
+.opt-btn.wrong { border-color: var(--red); border-bottom-color: #cc0000; background: var(--red-light); color: var(--red); }
+
+.opt-letter {
+  width: 30px; height: 30px;
+  border-radius: 8px;
+  background: var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 800;
+  flex-shrink: 0;
+}
+.opt-btn.selected .opt-letter { background: var(--blue); color: white; }
+.opt-btn.correct .opt-letter { background: var(--green); color: white; }
+.opt-btn.wrong .opt-letter { background: var(--red); color: white; }
+
+/* Type input */
+.type-input {
+  width: 100%;
+  padding: 16px 20px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  border: 2px solid var(--border);
+  border-bottom: 4px solid #ccc;
+  border-radius: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.type-input:focus { border-color: var(--blue); }
+.type-input.correct { border-color: var(--green); background: var(--green-light); }
+.type-input.wrong { border-color: var(--red); background: var(--red-light); }
+
+/* ===== VISUAL CARDS ===== */
+.visual-card {
+  background: linear-gradient(135deg, #f8fbff, #eef4ff);
+  border: 2px solid #c8dcff;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.visual-card .vc-title {
+  font-size: 13px; font-weight: 700; color: var(--text-light);
+  text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px;
+}
+
+/* LORENZ CURVE */
+.lorenz-container {
+  display: flex;
+  gap: 24px;
+  justify-content: center;
+  align-items: flex-end;
+}
+
+.graph-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.graph-box {
+  width: 110px;
+  height: 110px;
+  border-left: 3px solid #333;
+  border-bottom: 3px solid #333;
+  position: relative;
+  background: #fafafa;
+}
+
+.g-axis-x { position: absolute; bottom: -20px; left: 0; right: 0; text-align: center; font-size: 10px; font-weight: 700; color: #777; }
+.g-axis-y { position: absolute; top: 0; bottom: 0; left: -28px; display: flex; align-items: center; font-size: 10px; font-weight: 700; color: #777; writing-mode: vertical-rl; transform: rotate(180deg); }
+
+.lorenz-line { /* perfect equality diagonal */
+  position: absolute;
+  width: 141%;
+  height: 2px;
+  background: #aaa;
+  transform: rotate(-45deg);
+  transform-origin: 0 100%;
+  bottom: 0; left: 0;
+}
+
+.lorenz-curve-svg {
+  position: absolute;
+  width: 100%; height: 100%;
+  bottom: 0; left: 0;
+  overflow: visible;
+}
+
+.graph-label {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text);
+  margin-top: 24px;
+}
+
+/* BAR CHARTS */
+.bar-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 100px;
+  justify-content: center;
+  border-bottom: 2px solid #ccc;
+  padding: 0 8px;
+}
+.bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.bar-fill {
+  width: 32px;
+  border-radius: 6px 6px 0 0;
+  transition: height 0.5s ease;
+}
+.bar-label { font-size: 11px; font-weight: 700; color: #777; margin-top: 4px; }
+.bar-val { font-size: 11px; font-weight: 800; }
+
+/* PIE / DONUT */
+.donut-wrap { display: flex; align-items: center; gap: 16px; justify-content: center; }
+.donut-legend { text-align: left; }
+.donut-legend-item { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+.donut-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+
+/* FORMULA BOX */
+.formula-box {
+  background: white;
+  border: 2px solid var(--blue);
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin-bottom: 24px;
+  font-size: 18px;
+  font-weight: 800;
+  text-align: center;
+  color: var(--blue-dark);
+  letter-spacing: 0.5px;
+}
+
+/* MATCH exercise */
+.match-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.match-item {
+  padding: 12px 14px;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  background: white;
+  transition: all 0.15s;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.3;
+}
+.match-item:hover { border-color: var(--blue); background: var(--blue-light); }
+.match-item.selected-left { border-color: var(--blue); background: var(--blue-light); color: var(--blue-dark); }
+.match-item.selected-right { border-color: var(--purple); background: var(--purple-light); color: #7b35cc; }
+.match-item.matched { border-color: var(--green); background: var(--green-light); color: var(--green-dark); pointer-events: none; }
+.match-item.wrong-flash { border-color: var(--red); background: var(--red-light); animation: shake 0.3s ease; }
+.match-left-col, .match-right-col { display: flex; flex-direction: column; gap: 10px; }
+
+/* SORT exercise */
+.sort-items { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+.sort-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 2px solid var(--border);
+  border-bottom: 4px solid var(--border);
+  border-radius: 14px;
+  background: white;
+  cursor: grab;
+  user-select: none;
+  font-weight: 700;
+  font-size: 15px;
+  transition: border-color 0.15s;
+}
+.sort-item:active { cursor: grabbing; }
+.sort-item.drag-over { border-color: var(--blue); background: var(--blue-light); }
+.sort-handle { color: #bbb; font-size: 18px; }
+
+/* Retry badge */
+.retry-badge {
+  background: var(--yellow-light);
+  border: 2px solid var(--yellow);
+  border-radius: 12px;
+  padding: 10px 16px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--orange);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Know btn */
+.know-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 14px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-light);
+  background: transparent;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+  margin-top: 16px;
+  transition: all 0.15s;
+}
+.know-btn:hover { border-color: var(--green); color: var(--green-dark); background: var(--green-light); }
+
+/* ===== FEEDBACK BAR ===== */
+.feedback-bar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  padding: 20px 24px;
+  background: white;
+  border-top: 2px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  z-index: 20;
+  transform: translateY(100%);
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.feedback-bar.show { transform: translateY(0); }
+.feedback-bar.correct-bar { background: var(--green-light); border-color: var(--green); }
+.feedback-bar.wrong-bar { background: var(--red-light); border-color: var(--red); }
+.feedback-content { flex: 1; }
+.feedback-content h3 { font-size: 18px; font-weight: 800; margin-bottom: 2px; }
+.feedback-content p { font-size: 14px; font-weight: 600; opacity: 0.8; }
+.correct-bar .feedback-content h3 { color: var(--green-dark); }
+.wrong-bar .feedback-content h3 { color: var(--red); }
+
+.continue-btn {
+  padding: 14px 28px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  border: none;
+  border-radius: 14px;
+  cursor: pointer;
+  border-bottom: 4px solid;
+  transition: transform 0.1s;
+  white-space: nowrap;
+}
+.continue-btn:active { transform: translateY(2px); border-bottom-width: 2px; }
+.correct-bar .continue-btn { background: var(--green); color: white; border-color: var(--green-dark); }
+.wrong-bar .continue-btn { background: var(--red); color: white; border-color: #cc0000; }
+
+/* CHECK BTN */
+.check-bar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  padding: 20px 24px;
+  background: white;
+  border-top: 2px solid var(--border);
+  z-index: 19;
+}
+.check-btn {
+  width: 100%;
+  padding: 16px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  border: none;
+  border-radius: 14px;
+  cursor: pointer;
+  background: var(--border);
+  color: #aaa;
+  border-bottom: 4px solid #ccc;
+  transition: all 0.2s;
+}
+.check-btn.ready { background: var(--green); color: white; border-color: var(--green-dark); }
+.check-btn.ready:hover { background: #52bb02; }
+
+/* RESULTS */
+#results {
+  background: white;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px 24px;
+}
+.results-emoji { font-size: 80px; margin-bottom: 20px; animation: bounce 0.6s ease; }
+@keyframes bounce { 0%{transform:scale(0)} 60%{transform:scale(1.2)} 100%{transform:scale(1)} }
+.results-title { font-size: 32px; font-weight: 900; margin-bottom: 8px; }
+.results-sub { font-size: 16px; color: var(--text-light); font-weight: 600; margin-bottom: 40px; }
+.results-stats { display: flex; gap: 16px; justify-content: center; margin-bottom: 40px; width: 100%; max-width: 400px; }
+.result-stat { flex: 1; background: white; border: 2px solid var(--border); border-radius: 16px; padding: 20px 12px; box-shadow: 0 3px 0 var(--border); }
+.result-stat .num { font-size: 32px; font-weight: 900; }
+.result-stat .lbl { font-size: 12px; font-weight: 700; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+
+.big-btn {
+  width: 100%; max-width: 400px;
+  padding: 18px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 18px; font-weight: 800;
+  border: none; border-radius: 14px; cursor: pointer;
+  border-bottom: 4px solid;
+  transition: transform 0.1s;
+  margin-bottom: 12px;
+}
+.big-btn:active { transform: translateY(2px); border-bottom-width: 2px; }
+.btn-green { background: var(--green); color: white; border-color: var(--green-dark); }
+.btn-outline { background: white; color: var(--text); border-color: var(--border); border-top: 2px solid var(--border); }
+
+/* TOAST */
+.toast {
+  position: fixed;
+  top: 20px; left: 50%;
+  transform: translateX(-50%) translateY(-80px);
+  background: var(--text);
+  color: white;
+  padding: 12px 24px;
+  border-radius: 30px;
+  font-weight: 700;
+  font-size: 14px;
+  z-index: 100;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* XP POPUP */
+.xp-popup {
+  position: fixed;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  background: var(--yellow);
+  color: white;
+  border-radius: 50%;
+  width: 100px; height: 100px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; font-weight: 900;
+  z-index: 50;
+  pointer-events: none;
+  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 8px 0 rgba(200,150,0,0.4);
+}
+.xp-popup.show { transform: translate(-50%, -50%) scale(1); }
+.xp-popup.hide { transform: translate(-50%, -120%) scale(0.5); opacity: 0; }
+
+@keyframes shake {
+  0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)}
+}
+.shake { animation: shake 0.3s ease; }
+
+@media (min-width: 600px) {
+  #lesson { box-shadow: 0 0 40px rgba(0,0,0,0.1); min-height: 100vh; }
+  .check-bar, .feedback-bar { max-width: 600px; left: 50%; transform: translateX(-50%); border-radius: 20px 20px 0 0; }
+  .feedback-bar.show { transform: translateX(-50%) translateY(0); }
+}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+<div class="xp-popup" id="xpPopup"></div>
+
+<!-- HOME -->
+<div class="screen active" id="home">
+  <div class="home-header">
+    <div class="logo">Econ<span>Master</span></div>
+    <div class="streak-badge">🔥 <span id="streakCount">0</span></div>
+  </div>
+  <div class="home-hero">
+    <h1>Leer Economie 📈</h1>
+    <p>Inkomen, grafieken & beleid begrijpen!</p>
+  </div>
+  <div class="home-stats">
+    <div class="stat-card"><div class="stat-num" id="statXP" style="color:var(--yellow)">0</div><div class="stat-label">XP</div></div>
+    <div class="stat-card"><div class="stat-num" id="statKnown" style="color:var(--green)">0</div><div class="stat-label">Gekend</div></div>
+    <div class="stat-card"><div class="stat-num" id="statLessons" style="color:var(--blue)">0</div><div class="stat-label">Lessen</div></div>
+  </div>
+  <div class="lessons-section">
+    <div class="section-title">📚 Jouw lessen</div>
+    <div class="lesson-path" id="lessonPath"></div>
+  </div>
+</div>
+
+<!-- LESSON -->
+<div class="screen" id="lesson">
+  <div class="lesson-header">
+    <button class="close-btn" onclick="goHome()">✕</button>
+    <div class="lesson-progress-bar">
+      <div class="lesson-progress-fill-main" id="lessonProgressFill" style="width:0%"></div>
+    </div>
+    <span id="exerciseCounter" style="font-size:13px;font-weight:800;color:var(--text-light);white-space:nowrap;"></span>
+  </div>
+  <div class="exercise-area" id="exerciseArea"></div>
+  <div class="check-bar" id="checkBar">
+    <button class="check-btn" id="checkBtn" onclick="checkAnswer()">CONTROLEER</button>
+  </div>
+</div>
+
+<!-- FEEDBACK BAR -->
+<div class="feedback-bar" id="feedbackBar">
+  <div class="feedback-content">
+    <h3 id="feedbackTitle"></h3>
+    <p id="feedbackSub"></p>
+  </div>
+  <button class="continue-btn" onclick="nextExercise()">VERDER</button>
+</div>
+
+<!-- RESULTS -->
+<div class="screen" id="results">
+  <div class="results-emoji" id="resultsEmoji">🏆</div>
+  <div class="results-title" id="resultsTitle">Les voltooid!</div>
+  <div class="results-sub" id="resultsSub"></div>
+  <div class="results-stats">
+    <div class="result-stat"><div class="num" id="resXP" style="color:var(--yellow)">+0</div><div class="lbl">XP</div></div>
+    <div class="result-stat"><div class="num" id="resCorrect" style="color:var(--green)">0</div><div class="lbl">Goed</div></div>
+    <div class="result-stat"><div class="num" id="resErrors" style="color:var(--red)">0</div><div class="lbl">Fouten</div></div>
+  </div>
+  <button class="big-btn btn-green" onclick="goHome()">🏠 Terug naar Home</button>
+  <button class="big-btn btn-outline" onclick="replayLesson()">🔄 Opnieuw</button>
+</div>
+
+<script>
+// ===================== DATA =====================
+
+const allLessons = [
+  {
+    id: 0,
+    title: "Inkomensbegrippen",
+    icon: "💰",
+    color: "#27ae60",
+    exercises: [
+      {
+        type: "mc",
+        visual: "income_flow",
+        question: "Wat is het <b>primair inkomen</b>?",
+        label: "Begrip",
+        options: [
+          "Inkomen verdiend met arbeid of kapitaal, vóór belasting",
+          "Inkomen na aftrek van belastingen en premies",
+          "Uitkeringen van de overheid",
+          "Winst van een bedrijf na alle kosten"
+        ],
+        correct: 0,
+        explanation: "Primair inkomen = wat je verdient met werken of bezit, nog vóór de overheid er iets van afhaalt."
+      },
+      {
+        type: "mc",
+        visual: "income_flow",
+        question: "Wat is het <b>secundair inkomen</b>?",
+        label: "Begrip",
+        options: [
+          "Alleen het nettoloon van een werknemer",
+          "Primair inkomen − belastingen/premies + uitkeringen/subsidies",
+          "Het inkomen van zelfstandigen",
+          "Het bruto nationaal product gedeeld door de bevolking"
+        ],
+        correct: 1,
+        explanation: "Secundair inkomen = primair inkomen aangepast door de overheid via belastingen en uitkeringen."
+      },
+      {
+        type: "formula_complete",
+        question: "Vul de formule aan:",
+        label: "Formule",
+        formula: "Secundair inkomen = Primair inkomen − ??? + uitkeringen",
+        options: ["Belastingen & premies", "Huurinkomsten", "Winst", "Spaargeld"],
+        correct: 0,
+        explanation: "De overheid haalt belastingen & premies van je primair inkomen af, maar geeft uitkeringen terug."
+      },
+      {
+        type: "mc",
+        visual: "netto_bruto",
+        question: "Wat is het verschil tussen <b>bruto</b> en <b>netto</b> loon?",
+        label: "Begrip",
+        options: [
+          "Bruto = na belasting, netto = voor belasting",
+          "Bruto = voor aftrek, netto = wat je overhoudt na belasting & premies",
+          "Er is geen verschil, het zijn synoniemen",
+          "Bruto is altijd lager dan netto"
+        ],
+        correct: 1,
+        explanation: "Bruto loon is wat je 'op papier' verdient. Netto loon is wat er echt op je rekening staat na aftrek."
+      },
+      {
+        type: "mc",
+        question: "Wat is <b>loonheffing</b>?",
+        label: "Begrip",
+        options: [
+          "Belasting op het kopen van een huis",
+          "Loonbelasting + premie volksverzekeringen samen",
+          "De pensioenpremie van de werkgever",
+          "Belasting op spaargeld"
+        ],
+        correct: 1,
+        explanation: "Loonheffing = loonbelasting + premie volksverzekeringen. Dit wordt door de werkgever ingehouden."
+      },
+      {
+        type: "sort",
+        question: "Zet deze stappen in de juiste volgorde van bruto naar netto:",
+        label: "Volgorde",
+        items: [
+          { id: "a", text: "➕ Vakantiegeld & toeslagen" },
+          { id: "b", text: "💰 Brutoloon (afgesproken loon)" },
+          { id: "c", text: "➖ Loonheffing (belasting + premies)" },
+          { id: "d", text: "🏦 Nettoloon (op rekening)" },
+        ],
+        correctOrder: ["b","a","c","d"],
+        explanation: "Eerst het brutoloon, dan voeg je toeslagen toe, dan trek je loonheffing af → nettoloon!"
+      },
+      {
+        type: "mc",
+        question: "Je verdient €3.000 bruto. Je betaalt €900 loonheffing. Wat is je nettoloon?",
+        label: "Berekening",
+        options: ["€3.900", "€2.100", "€900", "€2.700"],
+        correct: 1,
+        explanation: "€3.000 − €900 = €2.100 netto. Eenvoudige aftreksom!"
+      },
+    ]
+  },
+
+  {
+    id: 1,
+    title: "Nivellering & Lorenz",
+    icon: "📊",
+    color: "#2980b9",
+    exercises: [
+      {
+        type: "mc",
+        visual: "lorenz_both",
+        question: "De Lorenz-curve schuift naar de <b>gelijkheidsdiagonaal</b>. Wat betekent dit?",
+        label: "Grafiek lezen",
+        options: [
+          "De inkomensverschillen worden groter (denivellering)",
+          "De inkomensverschillen worden kleiner (nivellering)",
+          "De economie groeit sneller",
+          "De overheid geeft meer geld uit"
+        ],
+        correct: 1,
+        explanation: "Hoe dichter de Lorenz-curve bij de diagonaal, hoe gelijker de inkomensverdeling → nivellering."
+      },
+      {
+        type: "mc",
+        visual: "lorenz_away",
+        question: "De Lorenz-curve <b>wijkt verder af</b> van de diagonaal. Wat zie je?",
+        label: "Grafiek lezen",
+        options: [
+          "Nivellering — minder ongelijkheid",
+          "Denivellering — meer ongelijkheid",
+          "De economie krimpt",
+          "De belastingen zijn gestegen"
+        ],
+        correct: 1,
+        explanation: "Verder van de diagonaal = grotere inkomensverschillen = denivellering."
+      },
+      {
+        type: "mc",
+        question: "Wat is <b>nivellering</b>?",
+        label: "Begrip",
+        options: [
+          "Inkomensverschillen worden relatief kleiner",
+          "Inkomensverschillen worden relatief groter",
+          "Iedereen verdient hetzelfde",
+          "De rijksten betalen geen belasting"
+        ],
+        correct: 0,
+        explanation: "Nivellering = ongelijkheid neemt af. Denivellering = ongelijkheid neemt toe."
+      },
+      {
+        type: "mc",
+        question: "Wat is <b>denivellering</b>?",
+        label: "Begrip",
+        options: [
+          "Inkomensverschillen worden kleiner",
+          "Inkomensverschillen worden groter",
+          "Alle inkomens stijgen even hard",
+          "Alleen de laagste inkomens groeien"
+        ],
+        correct: 1,
+        explanation: "Denivellering = de kloof tussen arm en rijk wordt groter."
+      },
+      {
+        type: "mc",
+        visual: "gini_compare",
+        question: "Land A heeft een Gini-coëfficiënt van 0,25. Land B van 0,55. Welk land heeft meer ongelijkheid?",
+        label: "Gini-coëfficiënt",
+        options: [
+          "Land A (0,25)",
+          "Land B (0,55)",
+          "Ze zijn gelijk",
+          "Dat kun je niet zeggen"
+        ],
+        correct: 1,
+        explanation: "Gini 0 = volledige gelijkheid, Gini 1 = maximale ongelijkheid. Land B (0,55) is ongelijker."
+      },
+      {
+        type: "match",
+        question: "Koppel het begrip aan de juiste omschrijving:",
+        label: "Koppelen",
+        pairs: [
+          { left: "Nivellering", right: "Minder ongelijkheid" },
+          { left: "Denivellering", right: "Meer ongelijkheid" },
+          { left: "Lorenz-curve", right: "Grafiek inkomensverdeling" },
+          { left: "Gini-coëfficiënt", right: "Maat voor ongelijkheid (0-1)" },
+        ],
+        explanation: "Dit zijn de vier kernbegrippen bij inkomensverdeling!"
+      },
+    ]
+  },
+
+  {
+    id: 2,
+    title: "Belasting & Herverdeling",
+    icon: "⚖️",
+    color: "#8e44ad",
+    exercises: [
+      {
+        type: "mc",
+        visual: "progressive_tax",
+        question: "Bij een <b>progressief belastingstelsel</b> geldt:",
+        label: "Belastingstelsel",
+        options: [
+          "Iedereen betaalt hetzelfde percentage",
+          "Hogere inkomens betalen een hoger percentage belasting",
+          "Lagere inkomens betalen meer belasting",
+          "Bedrijven betalen meer dan particulieren"
+        ],
+        correct: 1,
+        explanation: "Progressief = naarmate je meer verdient, stijgt het percentage. Dit is het draagkrachtbeginsel."
+      },
+      {
+        type: "mc",
+        question: "Wat is het <b>draagkrachtbeginsel</b>?",
+        label: "Begrip",
+        options: [
+          "Wie meer kan dragen (verdient), betaalt procentueel meer belasting",
+          "Iedereen betaalt een vast bedrag belasting",
+          "Bedrijven dragen de belastingdruk voor consumenten",
+          "Belasting wordt geheven op het draagvermogen van gebouwen"
+        ],
+        correct: 0,
+        explanation: "Draagkracht = betaalcapaciteit. Hogere inkomens hebben meer draagkracht → betalen meer %."
+      },
+      {
+        type: "mc",
+        visual: "tax_types",
+        question: "Welke belastingvorm leidt tot de grootste <b>nivellering</b>?",
+        label: "Analyse",
+        options: [
+          "Vlaktaks (iedereen hetzelfde %)",
+          "Regressieve belasting (lager % bij hoger inkomen)",
+          "Progressieve belasting (hoger % bij hoger inkomen)",
+          "BTW op boodschappen"
+        ],
+        correct: 2,
+        explanation: "Progressieve belasting haalt relatief meer van rijken af, wat inkomensverschillen verkleint."
+      },
+      {
+        type: "formula_complete",
+        question: "Vul de formule aan:",
+        label: "Formule",
+        formula: "Belastingdruk (%) = (belasting / ???) × 100",
+        options: ["Bruto inkomen", "Netto inkomen", "Spaargeld", "Uitgaven"],
+        correct: 0,
+        explanation: "Belastingdruk = hoeveel % van je bruto inkomen je afdraagt aan belasting."
+      },
+      {
+        type: "mc",
+        question: "Een belasting waarbij je bij elk inkomen <b>hetzelfde percentage</b> betaalt heet:",
+        label: "Begrip",
+        options: ["Progressieve belasting", "Vlaktaks (proportioneel)", "Regressieve belasting", "Accijns"],
+        correct: 1,
+        explanation: "Vlaktaks = iedereen betaalt hetzelfde %, ongeacht inkomen. (Bijv. 30% voor iedereen)"
+      },
+      {
+        type: "mc",
+        visual: "uitkering_flow",
+        question: "Hoe zorgt de overheid via <b>uitkeringen</b> voor herverdeling?",
+        label: "Beleid",
+        options: [
+          "Door meer belasting te heffen op lage inkomens",
+          "Door inkomen van hogere groepen te nemen en door te geven aan lagere groepen",
+          "Door de lonen van bedrijven te verhogen",
+          "Door import te beperken"
+        ],
+        correct: 1,
+        explanation: "Herverdeling: belasting van hogere inkomens → overheid → uitkeringen voor lagere inkomens."
+      },
+      {
+        type: "mc",
+        question: "Je verdient €4.000 bruto. Je betaalt 37% belasting. Hoeveel belasting betaal je?",
+        label: "Berekening",
+        options: ["€1.080", "€1.480", "€1.280", "€2.520"],
+        correct: 1,
+        explanation: "€4.000 × 0,37 = €1.480. Nettoloon = €4.000 − €1.480 = €2.520."
+      },
+      {
+        type: "sort",
+        question: "Zet de begrippen van <b>meest nivellerend</b> naar <b>minst nivellerend</b>:",
+        label: "Rangschikken",
+        items: [
+          { id: "a", text: "Progressieve belasting" },
+          { id: "b", text: "Vlaktaks" },
+          { id: "c", text: "Regressieve belasting" },
+          { id: "d", text: "Geen belasting" },
+        ],
+        correctOrder: ["a","b","c","d"],
+        explanation: "Progressief nivelleert het meest, regressief het minst (werkt juist denivellering in de hand)."
+      },
+    ]
+  },
+
+  {
+    id: 3,
+    title: "Volksverzekeringen & Premies",
+    icon: "🏥",
+    color: "#e74c3c",
+    exercises: [
+      {
+        type: "mc",
+        visual: "verzekering_schema",
+        question: "Wat zijn <b>volksverzekeringen</b>?",
+        label: "Begrip",
+        options: [
+          "Verzekeringen voor grote bedrijven",
+          "Verplichte sociale verzekeringen voor álle ingezetenen in Nederland",
+          "Vrijwillige spaarverzekeringen",
+          "Zorgverzekeringen voor ambtenaren"
+        ],
+        correct: 1,
+        explanation: "Volksverzekeringen zijn voor iedereen die in NL woont/werkt: AOW, Anw, WLZ en AKW."
+      },
+      {
+        type: "match",
+        question: "Koppel de volksverzekering aan waar hij voor is:",
+        label: "Koppelen",
+        pairs: [
+          { left: "AOW", right: "Pensioen voor ouderen" },
+          { left: "Anw", right: "Nabestaanden na overlijden" },
+          { left: "WLZ", right: "Langdurige zorg (bijv. verpleeghuis)" },
+          { left: "AKW", right: "Kinderbijslag" },
+        ],
+        explanation: "AOW, Anw, WLZ en AKW zijn de vier volksverzekeringen in Nederland."
+      },
+      {
+        type: "mc",
+        question: "Premieplichtig voor volksverzekeringen zijn:",
+        label: "Wie betaalt?",
+        options: [
+          "Alleen werkgevers",
+          "Alleen mensen met een hoog inkomen",
+          "Alle ingezetenen (mensen die in NL wonen of werken)",
+          "Alleen mensen ouder dan 65"
+        ],
+        correct: 2,
+        explanation: "Iedereen die in Nederland woont of werkt is premieplichtig voor de volksverzekeringen."
+      },
+      {
+        type: "mc",
+        visual: "werknemersverzekering",
+        question: "Wat is het verschil tussen een <b>volksverzekering</b> en een <b>werknemersverzekering</b>?",
+        label: "Vergelijken",
+        options: [
+          "Geen verschil, het zijn synoniemen",
+          "Volksverzekering is voor iedereen, werknemersverzekering alleen voor werknemers",
+          "Werknemersverzekering is voor iedereen, volksverzekering alleen voor ouderen",
+          "Volksverzekering betaal je zelf, werknemersverzekering betaalt de werkgever"
+        ],
+        correct: 1,
+        explanation: "Volksverzekering: voor alle ingezetenen. Werknemersverzekering: alleen voor werknemers (WW, WIA, ZW)."
+      },
+      {
+        type: "mc",
+        question: "De AOW-uitkering wordt gefinancierd door:",
+        label: "Financiering",
+        options: [
+          "Eigen spaargeld van gepensioneerden",
+          "Premies van huidige werkenden (omslagstelsel)",
+          "Winst van pensioenfondsen",
+          "Bijdrage van de EU"
+        ],
+        correct: 1,
+        explanation: "AOW werkt via het omslagstelsel: huidige werkenden betalen premie voor huidige gepensioneerden."
+      },
+      {
+        type: "formula_complete",
+        question: "Vul aan: Loonheffing = loonbelasting + ???",
+        label: "Formule",
+        formula: "Loonheffing = loonbelasting + ???",
+        options: ["Premie volksverzekeringen", "BTW", "Dividendbelasting", "Vennootschapsbelasting"],
+        correct: 0,
+        explanation: "Loonheffing is de combinatie van loonbelasting én premie volksverzekeringen."
+      },
+      {
+        type: "mc",
+        question: "Waarom stijgen de AOW-lasten in Nederland?",
+        label: "Maatschappij",
+        options: [
+          "Omdat de werkloosheid stijgt",
+          "Omdat er steeds meer ouderen zijn en minder werkenden (vergrijzing)",
+          "Omdat de AOW-uitkering elk jaar verdubbelt",
+          "Omdat bedrijven minder belasting betalen"
+        ],
+        correct: 1,
+        explanation: "Vergrijzing: meer ouderen, minder werkenden → hogere premiedruk per werkende."
+      },
+    ]
+  },
+
+  {
+    id: 4,
+    title: "Inkomenspolitiek & Beleid",
+    icon: "🏛️",
+    color: "#f39c12",
+    exercises: [
+      {
+        type: "mc",
+        visual: "beleid_schema",
+        question: "Wat is het doel van <b>inkomenspolitiek</b>?",
+        label: "Begrip",
+        options: [
+          "De economische groei maximaliseren",
+          "De inkomensverdeling beïnvloeden via belasting en uitkeringen",
+          "Alleen de inflatie bestrijden",
+          "Import en export reguleren"
+        ],
+        correct: 1,
+        explanation: "Inkomenspolitiek = overheidsingrijpen om de verdeling van inkomens te sturen."
+      },
+      {
+        type: "mc",
+        question: "Welk instrument gebruikt de overheid om inkomensverschillen te <b>verkleinen</b>?",
+        label: "Instrument",
+        options: [
+          "Lagere belasting voor hoge inkomens",
+          "Hogere belasting voor hoge inkomens + hogere uitkeringen voor lage inkomens",
+          "Privatisering van sociale voorzieningen",
+          "Afschaffen van het minimumloon"
+        ],
+        correct: 1,
+        explanation: "Meer belasting van rijken + betere uitkeringen voor armen = nivellering."
+      },
+      {
+        type: "mc",
+        visual: "minimumloon",
+        question: "Het <b>wettelijk minimumloon</b> heeft als effect:",
+        label: "Analyse",
+        options: [
+          "Denivellering — meer ongelijkheid",
+          "Nivellering — de laagste inkomens stijgen relatief",
+          "Geen effect op inkomensverdeling",
+          "Altijd hogere werkloosheid"
+        ],
+        correct: 1,
+        explanation: "Minimumloon heft de bodem voor lonen op → laagste inkomens groeien → nivellering."
+      },
+      {
+        type: "match",
+        question: "Koppel het beleidsinstrument aan het effect:",
+        label: "Koppelen",
+        pairs: [
+          { left: "Progressieve belasting", right: "Nivellering" },
+          { left: "Belastingverlaging rijken", right: "Denivellering" },
+          { left: "Hogere uitkeringen", right: "Nivellering" },
+          { left: "Vlaktaks invoeren", right: "Minder progressie" },
+        ],
+        explanation: "Goed begrijpen welk beleid welk effect heeft is cruciaal voor het examen!"
+      },
+      {
+        type: "mc",
+        question: "Nederland gebruikt een <b>schijventarief</b> voor de inkomstenbelasting. Wat betekent dit?",
+        label: "Belastingstelsel",
+        options: [
+          "Iedereen betaalt 30% belasting",
+          "Het inkomen wordt in schijven ingedeeld, elke schijf heeft een eigen tarief",
+          "Hoe hoger het inkomen, hoe lager het tarief",
+          "Belasting wordt per maand bepaald"
+        ],
+        correct: 1,
+        explanation: "Schijventarief: over de eerste €X betaal je bijv. 37%, over het deel daarboven 49,5%."
+      },
+      {
+        type: "mc",
+        visual: "bezuinigingen",
+        question: "De overheid bezuinigt op uitkeringen. Wat is het waarschijnlijk effect op de Lorenz-curve?",
+        label: "Analyse",
+        options: [
+          "De curve schuift naar de diagonaal → nivellering",
+          "De curve schuift weg van de diagonaal → denivellering",
+          "De Lorenz-curve verandert niet",
+          "De Gini-coëfficiënt daalt"
+        ],
+        correct: 1,
+        explanation: "Lagere uitkeringen raken de laagste inkomens het hardst → grotere ongelijkheid → denivellering."
+      },
+      {
+        type: "mc",
+        question: "Welke groep profiteert het MEEST van een verhoging van het minimumloon?",
+        label: "Toepassen",
+        options: [
+          "Mensen met hoge inkomens",
+          "Zelfstandigen (zzp'ers)",
+          "Werknemers met de laagste lonen",
+          "Gepensioneerden met AOW"
+        ],
+        correct: 2,
+        explanation: "Minimumloon geldt voor de laagst betaalde werknemers — zij profiteren het meest."
+      },
+    ]
+  }
+];
+
+// ===================== STATE =====================
+let state = {
+  xp: 0,
+  streak: 0,
+  lastPlayDate: null,
+  knownConcepts: [],
+  lessonProgress: {},
+  completedLessons: [],
+};
+
+let currentLessonId = null;
+let exerciseQueue = [];
+let currentExercise = null;
+let exerciseIndex = 0;
+let sessionCorrect = 0;
+let sessionErrors = 0;
+let selectedAnswer = null;
+let answered = false;
+let wrongExercises = [];
+let isRetryRound = false;
+// Match state
+let matchSelectedLeft = null;
+let matchSelectedRight = null;
+let matchedPairs = [];
+// Sort state
+let sortItems = [];
+let dragSrc = null;
+
+// ===================== STORAGE =====================
+function saveState() { localStorage.setItem('econmaster_state', JSON.stringify(state)); }
+function loadState() {
+  const s = localStorage.getItem('econmaster_state');
+  if (s) try { state = {...state, ...JSON.parse(s)}; } catch(e){}
+  const today = new Date().toDateString();
+  if (state.lastPlayDate !== today) {
+    const yesterday = new Date(Date.now() - 86400000).toDateString();
+    state.streak = state.lastPlayDate === yesterday ? state.streak + 1 : 1;
+    state.lastPlayDate = today;
+    saveState();
+  }
+}
+
+// ===================== HOME =====================
+function renderHome() {
+  document.getElementById('streakCount').textContent = state.streak;
+  document.getElementById('statXP').textContent = state.xp;
+  document.getElementById('statKnown').textContent = state.knownConcepts.length;
+  document.getElementById('statLessons').textContent = state.completedLessons.length;
+
+  const path = document.getElementById('lessonPath');
+  path.innerHTML = '';
+
+  allLessons.forEach((lesson, idx) => {
+    const progress = state.lessonProgress[lesson.id] || { wordsLearned: [] };
+    const isLocked = idx > 0 && !state.completedLessons.includes(allLessons[idx-1].id);
+    const isCompleted = state.completedLessons.includes(lesson.id);
+    const pct = Math.round((progress.wordsLearned||[]).length / lesson.exercises.length * 100);
+
+    const node = document.createElement('div');
+    node.className = 'lesson-node' + (isLocked?' locked':'') + (isCompleted?' completed':'');
+
+    const badge = isCompleted
+      ? '<span class="lesson-badge badge-done">✓ Klaar</span>'
+      : isLocked
+        ? '<span class="lesson-badge badge-locked">🔒</span>'
+        : '<span class="lesson-badge badge-new">Start →</span>';
+
+    node.innerHTML = `
+      <div class="lesson-icon-wrap" style="background:${isCompleted?'#d7ffb8':isLocked?'#eee':lesson.color+'22'}">${lesson.icon}</div>
+      <div class="lesson-info">
+        <h3>${lesson.title}</h3>
+        <p>${lesson.exercises.length} oefeningen${isLocked?' • Ontgrendeld na vorige les':''}</p>
+        ${!isLocked?`<div class="lesson-progress-mini"><div class="lesson-progress-fill" style="width:${pct}%"></div></div>`:''}
+      </div>
+      ${badge}
+    `;
+    if (!isLocked) node.onclick = () => startLesson(lesson.id);
+    path.appendChild(node);
+  });
+}
+
+// ===================== LESSON =====================
+function startLesson(lessonId) {
+  currentLessonId = lessonId;
+  sessionCorrect = 0;
+  sessionErrors = 0;
+  exerciseIndex = 0;
+  answered = false;
+  wrongExercises = [];
+  isRetryRound = false;
+  selectedAnswer = null;
+  matchSelectedLeft = null;
+  matchSelectedRight = null;
+  matchedPairs = [];
+
+  const lesson = allLessons[lessonId];
+  exerciseQueue = [...lesson.exercises].sort(() => Math.random() - 0.5);
+
+  updateLessonProgress();
+  showScreen('lesson');
+  showExercise();
+}
+
+function showExercise() {
+  if (exerciseIndex >= exerciseQueue.length) {
+    if (wrongExercises.length > 0 && !isRetryRound) {
+      isRetryRound = true;
+      exerciseQueue = wrongExercises.map(e => ({...e}));
+      wrongExercises = [];
+      exerciseIndex = 0;
+      showToast(`🔁 ${exerciseQueue.length} oefening${exerciseQueue.length>1?'en':''} herhalen!`);
+    } else {
+      endLesson();
+      return;
+    }
+  }
+
+  hideFeedback();
+  currentExercise = exerciseQueue[exerciseIndex];
+  selectedAnswer = null;
+  answered = false;
+  matchSelectedLeft = null;
+  matchSelectedRight = null;
+  matchedPairs = [];
+  sortItems = currentExercise.items ? [...currentExercise.items].sort(() => Math.random() - 0.5) : [];
+
+  updateLessonProgress();
+  document.getElementById('exerciseCounter').textContent = `${exerciseIndex+1}/${exerciseQueue.length}`;
+
+  const area = document.getElementById('exerciseArea');
+  area.innerHTML = '';
+
+  if (isRetryRound) {
+    const badge = document.createElement('div');
+    badge.className = 'retry-badge';
+    badge.innerHTML = '🔁 Herhaalronde — deze had je fout';
+    area.appendChild(badge);
+  }
+
+  renderExercise(area, currentExercise);
+  updateCheckBtn();
+}
+
+function renderExercise(area, ex) {
+  // Visual
+  if (ex.visual) {
+    const vc = document.createElement('div');
+    vc.innerHTML = buildVisual(ex.visual);
+    area.appendChild(vc);
+  }
+
+  const wrap = document.createElement('div');
+
+  if (ex.type === 'mc') {
+    wrap.innerHTML = `
+      <div class="exercise-type-label">${ex.label || 'Meerkeuzevraag'}</div>
+      <div class="exercise-question">${ex.question}</div>
+      <div class="exercise-sub">Kies het juiste antwoord</div>
+      <div class="options-grid" id="optionsGrid">
+        ${ex.options.map((o,i)=>`
+          <button class="opt-btn" onclick="selectMC(this,${i})">
+            <span class="opt-letter">${String.fromCharCode(65+i)}</span>
+            <span>${o}</span>
+          </button>`).join('')}
+      </div>
+    `;
+    area.appendChild(wrap);
+
+  } else if (ex.type === 'formula_complete') {
+    wrap.innerHTML = `
+      <div class="exercise-type-label">${ex.label || 'Formule aanvullen'}</div>
+      <div class="exercise-question">${ex.question}</div>
+      <div class="formula-box">${ex.formula}</div>
+      <div class="options-grid" id="optionsGrid">
+        ${ex.options.map((o,i)=>`
+          <button class="opt-btn" onclick="selectMC(this,${i})">
+            <span class="opt-letter">${String.fromCharCode(65+i)}</span>
+            <span>${o}</span>
+          </button>`).join('')}
+      </div>
+    `;
+    area.appendChild(wrap);
+
+  } else if (ex.type === 'match') {
+    wrap.innerHTML = `
+      <div class="exercise-type-label">${ex.label || 'Koppelen'}</div>
+      <div class="exercise-question">${ex.question}</div>
+      <div class="exercise-sub">Klik eerst een begrip, dan de omschrijving</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;" id="matchGrid">
+        <div class="match-left-col" id="matchLeft">
+          ${ex.pairs.map((p,i)=>`<div class="match-item" id="ml${i}" onclick="selectMatchLeft(${i})">${p.left}</div>`).join('')}
+        </div>
+        <div class="match-right-col" id="matchRight">
+          ${shuffleArr(ex.pairs.map((p,i)=>({...p,origIdx:i}))).map((p,i)=>`<div class="match-item" id="mr${p.origIdx}" onclick="selectMatchRight(${p.origIdx})">${p.right}</div>`).join('')}
+        </div>
+      </div>
+    `;
+    area.appendChild(wrap);
+
+  } else if (ex.type === 'sort') {
+    wrap.innerHTML = `
+      <div class="exercise-type-label">${ex.label || 'Volgorde'}</div>
+      <div class="exercise-question">${ex.question}</div>
+      <div class="exercise-sub">Sleep de items in de juiste volgorde</div>
+      <div class="sort-items" id="sortList"></div>
+    `;
+    area.appendChild(wrap);
+    renderSortList();
+  }
+
+  // Know btn for mc/formula
+  if (ex.type === 'mc' || ex.type === 'formula_complete') {
+    const kb = document.createElement('button');
+    kb.className = 'know-btn';
+    kb.innerHTML = '✓ Weet ik al';
+    kb.onclick = () => markKnown();
+    area.appendChild(kb);
+  }
+}
+
+// ===================== VISUALS =====================
+function buildVisual(type) {
+  if (type === 'income_flow') {
+    return `<div class="visual-card">
+      <div class="vc-title">📊 Inkomensstromen</div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:800;">
+        <div style="background:#ddf4ff;border:2px solid #1cb0f6;border-radius:10px;padding:10px 14px;text-align:center;">
+          💼 Primair<br><span style="color:#0a93d8">Arbeid/Kapitaal</span>
+        </div>
+        <div style="font-size:20px;color:#777">→</div>
+        <div style="background:#fff5cc;border:2px solid #ffc800;border-radius:10px;padding:10px 14px;text-align:center;">
+          🏛️ Overheid<br><span style="color:#cc8800">±Belasting</span>
+        </div>
+        <div style="font-size:20px;color:#777">→</div>
+        <div style="background:#d7ffb8;border:2px solid #58cc02;border-radius:10px;padding:10px 14px;text-align:center;">
+          💚 Secundair<br><span style="color:#46a302">Na herverdeling</span>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  if (type === 'netto_bruto') {
+    return `<div class="visual-card">
+      <div class="vc-title">💸 Bruto → Netto</div>
+      <div style="display:flex;flex-direction:column;gap:6px;max-width:280px;margin:0 auto;">
+        <div style="background:#ddf4ff;border-radius:8px;padding:8px 14px;font-weight:800;font-size:14px;">💰 Brutoloon: €3.000</div>
+        <div style="padding:4px 14px;font-size:13px;color:var(--red);font-weight:700;">➖ Loonheffing: −€900</div>
+        <div style="background:#d7ffb8;border-radius:8px;padding:8px 14px;font-weight:800;font-size:14px;border:2px solid var(--green);">🏦 Nettoloon: €2.100</div>
+      </div>
+    </div>`;
+  }
+
+  if (type === 'lorenz_both') {
+    return `<div class="visual-card">
+      <div class="vc-title">📈 Lorenz-curve: nivellering</div>
+      ${lorenzSVG('both')}
+    </div>`;
+  }
+
+  if (type === 'lorenz_away') {
+    return `<div class="visual-card">
+      <div class="vc-title">📉 Lorenz-curve: denivellering</div>
+      ${lorenzSVG('away')}
+    </div>`;
+  }
+
+  if (type === 'gini_compare') {
+    return `<div class="visual-card">
+      <div class="vc-title">🔢 Gini-coëfficiënt vergelijking</div>
+      <div style="display:flex;gap:20px;justify-content:center;align-items:center;flex-wrap:wrap;">
+        <div style="text-align:center;">
+          <svg width="90" height="90" viewBox="0 0 100 100">
+            <line x1="0" y1="100" x2="100" y2="0" stroke="#ccc" stroke-width="2"/>
+            <path d="M0,100 Q30,80 100,0" fill="none" stroke="#1cb0f6" stroke-width="3"/>
+            <text x="50" y="60" text-anchor="middle" font-size="12" fill="#1cb0f6" font-weight="bold">Gini 0,25</text>
+          </svg>
+          <div style="font-size:12px;font-weight:800;color:var(--green)">🟢 Land A<br>Gelijker</div>
+        </div>
+        <div style="text-align:center;">
+          <svg width="90" height="90" viewBox="0 0 100 100">
+            <line x1="0" y1="100" x2="100" y2="0" stroke="#ccc" stroke-width="2"/>
+            <path d="M0,100 Q80,95 100,0" fill="none" stroke="#ff4b4b" stroke-width="3"/>
+            <text x="50" y="75" text-anchor="middle" font-size="12" fill="#ff4b4b" font-weight="bold">Gini 0,55</text>
+          </svg>
+          <div style="font-size:12px;font-weight:800;color:var(--red)">🔴 Land B<br>Ongelijker</div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  if (type === 'progressive_tax') {
+    return `<div class="visual-card">
+      <div class="vc-title">📊 Progressieve belasting</div>
+      <div class="bar-chart" id="taxChart">
+        <div class="bar">
+          <div class="bar-val" style="color:#58cc02">25%</div>
+          <div class="bar-fill" style="height:40px;background:#58cc02;"></div>
+          <div class="bar-label">€20K</div>
+        </div>
+        <div class="bar">
+          <div class="bar-val" style="color:#ffc800">37%</div>
+          <div class="bar-fill" style="height:62px;background:#ffc800;"></div>
+          <div class="bar-label">€40K</div>
+        </div>
+        <div class="bar">
+          <div class="bar-val" style="color:#ff9600">49%</div>
+          <div class="bar-fill" style="height:82px;background:#ff9600;"></div>
+          <div class="bar-label">€80K</div>
+        </div>
+        <div class="bar">
+          <div class="bar-val" style="color:#ff4b4b">52%</div>
+          <div class="bar-fill" style="height:90px;background:#ff4b4b;"></div>
+          <div class="bar-label">€150K</div>
+        </div>
+      </div>
+      <div style="font-size:11px;color:#777;font-weight:600;margin-top:20px;text-align:center;">Inkomen → hoger inkomen = hoger % belasting</div>
+    </div>`;
+  }
+
+  if (type === 'tax_types') {
+    return `<div class="visual-card">
+      <div class="vc-title">⚖️ Belastingsoorten vergeleken</div>
+      <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:700;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="background:#d7ffb8;color:#46a302;padding:4px 10px;border-radius:8px;min-width:90px;text-align:center;">Progressief</span>
+          <span style="color:#777">Hoger inkomen → hoger % → ✅ nivelleert</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="background:#fff5cc;color:#cc8800;padding:4px 10px;border-radius:8px;min-width:90px;text-align:center;">Vlaktaks</span>
+          <span style="color:#777">Iedereen zelfde % → neutraal effect</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="background:#ffdfe0;color:#cc0000;padding:4px 10px;border-radius:8px;min-width:90px;text-align:center;">Regressief</span>
+          <span style="color:#777">Lager inkomen → hoger % → ❌ denivelleert</span>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  if (type === 'uitkering_flow') {
+    return `<div class="visual-card">
+      <div class="vc-title">🔄 Herverdeling door de overheid</div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;font-size:12px;font-weight:800;">
+        <div style="background:#ffdfe0;border:2px solid #ff4b4b;border-radius:10px;padding:10px;text-align:center;">💸 Hoge inkomens<br><span style="color:#ff4b4b">betalen meer belasting</span></div>
+        <div style="font-size:20px">→</div>
+        <div style="background:#fff5cc;border:2px solid #ffc800;border-radius:10px;padding:10px;text-align:center;">🏛️ Overheid<br><span style="color:#cc8800">verzamelt & verdeelt</span></div>
+        <div style="font-size:20px">→</div>
+        <div style="background:#d7ffb8;border:2px solid #58cc02;border-radius:10px;padding:10px;text-align:center;">🤝 Lage inkomens<br><span style="color:#46a302">krijgen uitkeringen</span></div>
+      </div>
+    </div>`;
+  }
+
+  if (type === 'verzekering_schema') {
+    return `<div class="visual-card">
+      <div class="vc-title">🏥 Volksverzekeringen in NL</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;font-weight:700;">
+        <div style="background:#ddf4ff;border-radius:10px;padding:10px;text-align:center;">👴 AOW<br><span style="color:#777;font-size:11px">Ouderdomspensioen</span></div>
+        <div style="background:#f3e3ff;border-radius:10px;padding:10px;text-align:center;">🕊️ Anw<br><span style="color:#777;font-size:11px">Nabestaanden</span></div>
+        <div style="background:#d7ffb8;border-radius:10px;padding:10px;text-align:center;">🏥 WLZ<br><span style="color:#777;font-size:11px">Langdurige zorg</span></div>
+        <div style="background:#fff5cc;border-radius:10px;padding:10px;text-align:center;">👶 AKW<br><span style="color:#777;font-size:11px">Kinderbijslag</span></div>
+      </div>
+    </div>`;
+  }
+
+  if (type === 'werknemersverzekering') {
+    return `<div class="visual-card">
+      <div class="vc-title">👷 Volksverzekering vs Werknemersverzekering</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12px;font-weight:700;">
+        <div style="background:#ddf4ff;border:2px solid #1cb0f6;border-radius:10px;padding:12px;text-align:center;">
+          <div style="font-size:18px">🌍</div>
+          <div style="color:#0a93d8;margin-bottom:4px;">Volksverzekering</div>
+          <div style="color:#777">Voor iedereen<br>die in NL woont</div>
+          <div style="margin-top:6px;font-size:11px;">AOW, Anw, WLZ, AKW</div>
+        </div>
+        <div style="background:#f3e3ff;border:2px solid #ce82ff;border-radius:10px;padding:12px;text-align:center;">
+          <div style="font-size:18px">👔</div>
+          <div style="color:#7b35cc;margin-bottom:4px;">Werknemersverzekering</div>
+          <div style="color:#777">Alleen voor<br>werknemers</div>
+          <div style="margin-top:6px;font-size:11px;">WW, WIA, ZW</div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  if (type === 'beleid_schema') {
+    return `<div class="visual-card">
+      <div class="vc-title">🏛️ Instrumenten inkomenspolitiek</div>
+      <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;">
+        <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:16px">💸</span><span>Belastingen (progressief/vlak/regressief)</span></div>
+        <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:16px">🤝</span><span>Uitkeringen (WW, bijstand, AOW)</span></div>
+        <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:16px">📋</span><span>Minimumloon vaststellen</span></div>
+        <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:16px">🏥</span><span>Zorgtoeslag & andere subsidies</span></div>
+      </div>
+    </div>`;
+  }
+
+  if (type === 'minimumloon') {
+    return `<div class="visual-card">
+      <div class="vc-title">📋 Effect minimumloon</div>
+      <div style="display:flex;gap:16px;justify-content:center;align-items:flex-end;font-size:12px;font-weight:700;">
+        <div style="text-align:center;">
+          <div style="width:50px;height:60px;background:#ff9966;border-radius:6px 6px 0 0;margin:0 auto;"></div>
+          <div style="width:50px;height:2px;background:#333;"></div>
+          <div style="margin-top:4px;">Zonder<br>minimum</div>
+        </div>
+        <div style="font-size:20px;margin-bottom:30px;">→</div>
+        <div style="text-align:center;">
+          <div style="width:50px;height:80px;background:#58cc02;border-radius:6px 6px 0 0;margin:0 auto;"></div>
+          <div style="width:50px;height:2px;background:#333;"></div>
+          <div style="margin-top:4px;color:var(--green-dark);">Met<br>minimum ↑</div>
+        </div>
+      </div>
+      <div style="text-align:center;font-size:11px;color:#777;margin-top:8px;">Laagste lonen stijgen → nivellering</div>
+    </div>`;
+  }
+
+  if (type === 'bezuinigingen') {
+    return `<div class="visual-card">
+      <div class="vc-title">📉 Bezuinigingen op uitkeringen</div>
+      ${lorenzSVG('bezuiniging')}
+    </div>`;
+  }
+
+  return '';
+}
+
+function lorenzSVG(mode) {
+  let curve1, curve2, label1, label2;
+  if (mode === 'both') {
+    curve1 = "M0,100 Q60,90 100,0";
+    curve2 = "M0,100 Q30,70 100,0";
+    label1 = { x:55, y:85, color:'#ff9600', text:'Voor (ongelijker)' };
+    label2 = { x:20, y:60, color:'#58cc02', text:'Na (gelijker) →' };
+  } else if (mode === 'away') {
+    curve1 = "M0,100 Q30,70 100,0";
+    curve2 = "M0,100 Q75,95 100,0";
+    label1 = { x:20, y:55, color:'#58cc02', text:'Voor' };
+    label2 = { x:55, y:92, color:'#ff4b4b', text:'Na (ongelijker) ↘' };
+  } else {
+    curve1 = "M0,100 Q30,70 100,0";
+    curve2 = "M0,100 Q70,92 100,0";
+    label1 = { x:20, y:55, color:'#58cc02', text:'Voor' };
+    label2 = { x:50, y:88, color:'#ff4b4b', text:'Na bezuiniging ↘' };
+  }
+  return `
+    <div style="display:flex;flex-direction:column;align-items:center;">
+      <svg width="160" height="160" viewBox="0 0 120 120" style="overflow:visible">
+        <!-- Axes -->
+        <line x1="10" y1="10" x2="10" y2="110" stroke="#333" stroke-width="2"/>
+        <line x1="10" y1="110" x2="110" y2="110" stroke="#333" stroke-width="2"/>
+        <!-- Axis labels -->
+        <text x="60" y="125" text-anchor="middle" font-size="9" fill="#777" font-family="Nunito,sans-serif">% bevolking</text>
+        <text x="2" y="65" text-anchor="middle" font-size="9" fill="#777" font-family="Nunito,sans-serif" transform="rotate(-90,2,65)">% inkomen</text>
+        <!-- Perfect equality line -->
+        <line x1="10" y1="110" x2="110" y2="10" stroke="#ccc" stroke-width="1.5" stroke-dasharray="4,3"/>
+        <text x="68" y="45" font-size="8" fill="#aaa" font-family="Nunito,sans-serif">Gelijkheid</text>
+        <!-- Curves -->
+        <path d="${curve1.replace('M0,100','M10,110').replace('Q','Q').split(',').map((v,i)=>{
+          const pairs = curve1.replace('M0,100 ','').replace('Q','').split(' ');
+          return v;
+        }).join(',')}" fill="none" stroke="${label1.color}" stroke-width="2.5" transform="translate(10,10) scale(1)"/>
+        <path d="${curve2.replace('M0,100','M10,110').split(',').map(v=>v).join(',')}" fill="none" stroke="${label2.color}" stroke-width="2.5" transform="translate(10,10) scale(1)"/>
+        <!-- Labels -->
+      </svg>
+      <svg width="160" height="40" viewBox="0 0 160 40">
+        <circle cx="12" cy="12" r="5" fill="${label1.color}"/>
+        <text x="22" y="16" font-size="10" fill="${label1.color}" font-family="Nunito,sans-serif" font-weight="bold">${label1.text}</text>
+        <circle cx="12" cy="30" r="5" fill="${label2.color}"/>
+        <text x="22" y="34" font-size="10" fill="${label2.color}" font-family="Nunito,sans-serif" font-weight="bold">${label2.text}</text>
+      </svg>
+    </div>`;
+}
+
+// ===================== INTERACTIONS =====================
+function selectMC(btn, idx) {
+  if (answered) return;
+  selectedAnswer = idx;
+  document.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  updateCheckBtn();
+}
+
+function selectMatchLeft(idx) {
+  if (answered) return;
+  if (matchedPairs.includes(idx)) return;
+  matchSelectedLeft = idx;
+  document.querySelectorAll('[id^="ml"]').forEach(el => el.classList.remove('selected-left'));
+  const el = document.getElementById('ml' + idx);
+  if (el) el.classList.add('selected-left');
+  checkMatchPair();
+}
+
+function selectMatchRight(idx) {
+  if (answered) return;
+  if (matchedPairs.includes(idx)) return;
+  matchSelectedRight = idx;
+  document.querySelectorAll('[id^="mr"]').forEach(el => el.classList.remove('selected-right'));
+  const el = document.getElementById('mr' + idx);
+  if (el) el.classList.add('selected-right');
+  checkMatchPair();
+}
+
+function checkMatchPair() {
+  if (matchSelectedLeft === null || matchSelectedRight === null) return;
+  const correctMatch = matchSelectedLeft === matchSelectedRight;
+
+  const lEl = document.getElementById('ml' + matchSelectedLeft);
+  const rEl = document.getElementById('mr' + matchSelectedRight);
+
+  if (correctMatch) {
+    lEl.classList.remove('selected-left');
+    rEl.classList.remove('selected-right');
+    lEl.classList.add('matched');
+    rEl.classList.add('matched');
+    matchedPairs.push(matchSelectedLeft);
+    matchSelectedLeft = null;
+    matchSelectedRight = null;
+
+    if (matchedPairs.length === currentExercise.pairs.length) {
+      // All matched!
+      selectedAnswer = 'all_matched';
+      setTimeout(() => updateCheckBtn(), 100);
+    }
+  } else {
+    lEl.classList.add('wrong-flash');
+    rEl.classList.add('wrong-flash');
+    setTimeout(() => {
+      lEl.classList.remove('wrong-flash','selected-left');
+      rEl.classList.remove('wrong-flash','selected-right');
+      matchSelectedLeft = null;
+      matchSelectedRight = null;
+    }, 500);
+  }
+}
+
+function renderSortList() {
+  const list = document.getElementById('sortList');
+  if (!list) return;
+  list.innerHTML = '';
+  sortItems.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'sort-item';
+    div.draggable = true;
+    div.dataset.idx = i;
+    div.innerHTML = `<span class="sort-handle">⠿</span> ${item.text}`;
+    div.addEventListener('dragstart', onDragStart);
+    div.addEventListener('dragover', onDragOver);
+    div.addEventListener('drop', onDrop);
+    div.addEventListener('dragend', onDragEnd);
+    list.appendChild(div);
+  });
+  updateCheckBtn();
+}
+
+function onDragStart(e) { dragSrc = this; this.style.opacity = '0.5'; }
+function onDragOver(e) { e.preventDefault(); this.classList.add('drag-over'); }
+function onDragEnd() { this.style.opacity = '1'; document.querySelectorAll('.sort-item').forEach(el=>el.classList.remove('drag-over')); }
+function onDrop(e) {
+  e.preventDefault();
+  if (dragSrc === this) return;
+  const srcIdx = parseInt(dragSrc.dataset.idx);
+  const tgtIdx = parseInt(this.dataset.idx);
+  const moved = sortItems.splice(srcIdx, 1)[0];
+  sortItems.splice(tgtIdx, 0, moved);
+  renderSortList();
+}
+
+function updateCheckBtn() {
+  const btn = document.getElementById('checkBtn');
+  if (!btn) return;
+  const ex = currentExercise;
+  let ready = false;
+  if (ex.type === 'mc' || ex.type === 'formula_complete') ready = selectedAnswer !== null;
+  else if (ex.type === 'match') ready = selectedAnswer === 'all_matched';
+  else if (ex.type === 'sort') ready = true; // always can check
+  btn.classList.toggle('ready', ready);
+}
+
+// ===================== CHECK ANSWER =====================
+function checkAnswer() {
+  if (answered) return;
+  const ex = currentExercise;
+  let isCorrect = false;
+
+  if (ex.type === 'mc' || ex.type === 'formula_complete') {
+    isCorrect = selectedAnswer === ex.correct;
+    document.querySelectorAll('.opt-btn').forEach((btn, i) => {
+      btn.disabled = true;
+      if (i === ex.correct) btn.classList.add('correct');
+      else if (i === selectedAnswer) btn.classList.add('wrong');
+    });
+
+  } else if (ex.type === 'match') {
+    isCorrect = selectedAnswer === 'all_matched';
+
+  } else if (ex.type === 'sort') {
+    const userOrder = sortItems.map(i => i.id);
+    isCorrect = JSON.stringify(userOrder) === JSON.stringify(ex.correctOrder);
+
+    // Color the items
+    const listItems = document.querySelectorAll('.sort-item');
+    listItems.forEach((el, i) => {
+      el.style.borderColor = (userOrder[i] === ex.correctOrder[i]) ? 'var(--green)' : 'var(--red)';
+      el.style.background = (userOrder[i] === ex.correctOrder[i]) ? 'var(--green-light)' : 'var(--red-light)';
+      el.draggable = false;
+    });
+  }
+
+  answered = true;
+
+  if (isCorrect) {
+    sessionCorrect++;
+    gainXP(ex.type === 'sort' || ex.type === 'match' ? 20 : 10);
+    showFeedback(true, '🎉 Heel goed!', ex.explanation || '');
+    markLearned();
+  } else {
+    sessionErrors++;
+    wrongExercises.push({...ex});
+    showFeedback(false, '😔 Helaas...', ex.explanation || '');
+    document.getElementById('exerciseArea').classList.add('shake');
+    setTimeout(() => document.getElementById('exerciseArea').classList.remove('shake'), 400);
+  }
+
+  document.getElementById('checkBar').style.display = 'none';
+}
+
+function markKnown() {
+  const id = currentExercise.question;
+  if (!state.knownConcepts.includes(id)) {
+    state.knownConcepts.push(id);
+    saveState();
+    renderHome();
+  }
+  showToast('Gemarkeerd als gekend ✓');
+  exerciseIndex++;
+  showExercise();
+}
+
+function markLearned() {
+  if (!state.lessonProgress[currentLessonId]) state.lessonProgress[currentLessonId] = { wordsLearned: [] };
+  const id = currentExercise.question;
+  if (!state.lessonProgress[currentLessonId].wordsLearned.includes(id))
+    state.lessonProgress[currentLessonId].wordsLearned.push(id);
+  saveState();
+}
+
+// ===================== FLOW =====================
+function hideFeedback() {
+  document.getElementById('feedbackBar').className = 'feedback-bar';
+  document.getElementById('checkBar').style.display = 'block';
+}
+
+function showFeedback(correct, title, sub) {
+  const bar = document.getElementById('feedbackBar');
+  bar.className = 'feedback-bar show ' + (correct ? 'correct-bar' : 'wrong-bar');
+  document.getElementById('feedbackTitle').textContent = title;
+  document.getElementById('feedbackSub').textContent = sub;
+}
+
+function nextExercise() {
+  exerciseIndex++;
+  showExercise();
+}
+
+function updateLessonProgress() {
+  const total = exerciseQueue.length;
+  const pct = total > 0 ? (exerciseIndex / total) * (isRetryRound ? 15 : 85) + (isRetryRound ? 85 : 0) : 0;
+  document.getElementById('lessonProgressFill').style.width = Math.min(pct, 100) + '%';
+}
+
+function gainXP(amount) {
+  state.xp += amount;
+  saveState();
+  const popup = document.getElementById('xpPopup');
+  popup.textContent = '+' + amount + ' XP';
+  popup.className = 'xp-popup show';
+  setTimeout(() => popup.className = 'xp-popup hide', 800);
+  setTimeout(() => popup.className = 'xp-popup', 1200);
+  document.getElementById('statXP').textContent = state.xp;
+}
+
+function endLesson() {
+  hideFeedback();
+  if (!state.completedLessons.includes(currentLessonId)) {
+    state.completedLessons.push(currentLessonId);
+    gainXP(50);
+  }
+  if (!state.lessonProgress[currentLessonId]) state.lessonProgress[currentLessonId] = { wordsLearned: [] };
+  state.lessonProgress[currentLessonId].completed = true;
+  saveState();
+
+  const lesson = allLessons[currentLessonId];
+  document.getElementById('resultsEmoji').textContent = sessionErrors === 0 ? '🏆' : sessionErrors <= 2 ? '🌟' : '💪';
+  document.getElementById('resultsTitle').textContent = 'Les voltooid!';
+  document.getElementById('resultsSub').textContent = `${lesson.title} — ${lesson.exercises.length} oefeningen gedaan!`;
+  document.getElementById('resXP').textContent = '+' + (sessionCorrect * 10 + 50);
+  document.getElementById('resCorrect').textContent = sessionCorrect;
+  document.getElementById('resErrors').textContent = sessionErrors;
+
+  showScreen('results');
+  renderHome();
+}
+
+function replayLesson() { if (currentLessonId !== null) startLesson(currentLessonId); }
+
+function goHome() {
+  hideFeedback();
+  showScreen('home');
+  renderHome();
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function shuffleArr(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+
+// ===================== INIT =====================
+loadState();
+renderHome();
+</script>
+</body>
+</html>
