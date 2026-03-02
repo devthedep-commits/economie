@@ -1312,14 +1312,16 @@ function renderExercise(area, ex) {
 
   const wrap = document.createElement('div');
 
+
   if (ex.type === 'mc') {
+    const {opts, correctIdx} = fairShuffle(ex.options, ex.correct);
     wrap.innerHTML = `
       <div class="exercise-type-label">${ex.label || 'Meerkeuzevraag'}</div>
       <div class="exercise-question">${ex.question}</div>
       <div class="exercise-sub">Kies het juiste antwoord</div>
       <div class="options-grid" id="optionsGrid">
-        ${ex.options.map((o,i)=>`
-          <button class="opt-btn" onclick="selectMC(this,${i})">
+        ${opts.map((o,i)=>`
+          <button class="opt-btn" onclick="selectMC(this,${i},${correctIdx})">
             <span class="opt-letter">${String.fromCharCode(65+i)}</span>
             <span>${o}</span>
           </button>`).join('')}
@@ -1328,13 +1330,14 @@ function renderExercise(area, ex) {
     area.appendChild(wrap);
 
   } else if (ex.type === 'formula_complete') {
+    const {opts, correctIdx} = fairShuffle(ex.options, ex.correct);
     wrap.innerHTML = `
       <div class="exercise-type-label">${ex.label || 'Formule aanvullen'}</div>
       <div class="exercise-question">${ex.question}</div>
       <div class="formula-box">${ex.formula}</div>
       <div class="options-grid" id="optionsGrid">
-        ${ex.options.map((o,i)=>`
-          <button class="opt-btn" onclick="selectMC(this,${i})">
+        ${opts.map((o,i)=>`
+          <button class="opt-btn" onclick="selectMC(this,${i},${correctIdx})">
             <span class="opt-letter">${String.fromCharCode(65+i)}</span>
             <span>${o}</span>
           </button>`).join('')}
@@ -1633,9 +1636,10 @@ function lorenzSVG(mode) {
 }
 
 // ===================== INTERACTIONS =====================
-function selectMC(btn, idx) {
+function selectMC(btn, idx, correctIdx) {
   if (answered) return;
   selectedAnswer = idx;
+  currentExercise._shuffledCorrect = correctIdx; // store for checkAnswer
   document.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
   btn.classList.add('selected');
   updateCheckBtn();
@@ -1757,10 +1761,11 @@ function checkAnswer() {
   let isCorrect = false;
 
   if (ex.type === 'mc' || ex.type === 'formula_complete') {
-    isCorrect = selectedAnswer === ex.correct;
+    const correctIdx = ex._shuffledCorrect ?? ex.correct;
+    isCorrect = selectedAnswer === correctIdx;
     document.querySelectorAll('.opt-btn').forEach((btn, i) => {
       btn.disabled = true;
-      if (i === ex.correct) btn.classList.add('correct');
+      if (i === correctIdx) btn.classList.add('correct');
       else if (i === selectedAnswer) btn.classList.add('wrong');
     });
 
@@ -1897,6 +1902,22 @@ function showToast(msg) {
 }
 
 function shuffleArr(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+
+// Places the correct answer at a truly random position (equal chance for A/B/C/D)
+function fairShuffle(options, correctIdx) {
+  const correctText = options[correctIdx];
+  const others = options.filter((_, i) => i !== correctIdx);
+  // Shuffle the wrong answers
+  for (let i = others.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [others[i], others[j]] = [others[j], others[i]];
+  }
+  // Pick a random slot (0-3) for the correct answer
+  const newCorrectIdx = Math.floor(Math.random() * options.length);
+  const result = [...others];
+  result.splice(newCorrectIdx, 0, correctText);
+  return { opts: result, correctIdx: newCorrectIdx };
+}
 
 // ===================== INIT =====================
 loadState();
